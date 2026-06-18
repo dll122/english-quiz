@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>四年级英语期末备考工具</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+:root {
+  --font: "PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  --grad: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --pad: 20px;
+  --card-h: 320px;
+  --card-en: 42px;
+  --card-zh: 32px;
+  --tab-font: 17px;
+  --panel-pad: 28px;
+  --radius: 16px;
+  --btn-pad: 12px 28px;
+  --btn-font: 16px;
+  --gap: 20px;
+}
+@media (max-width: 600px) {
+  :root {
+    --pad: 12px;
+    --card-h: 280px;
+    --card-en: 32px;
+    --card-zh: 26px;
+    --tab-font: 14px;
+    --panel-pad: 16px;
+    --radius: 14px;
+    --btn-pad: 14px 24px;
+    --btn-font: 16px;
+    --gap: 12px;
+  }
+  body { -webkit-user-select:none; user-select:none; }
+}
+body {
+  font-family: var(--font);
+  background: var(--grad);
+  min-height: 100vh; color: #333; padding: var(--pad);
+}
+.container { max-width: 900px; margin: 0 auto; }
+
+.header { text-align: center; color: #fff; margin-bottom: 14px; }
+.header h1 { font-size: 22px; text-shadow: 0 2px 4px rgba(0,0,0,.2); }
+@media(min-width:601px){ .header h1{font-size:28px;} .header p{font-size:14px;} }
+.header p { font-size: 13px; opacity: .85; margin-top: 4px; }
+
+.tabs {
+  display: flex; background: #fff; border-radius: var(--radius) var(--radius) 0 0;
+  overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,.1);
+}
+.tab {
+  flex:1; padding: 14px 4px; text-align: center; cursor: pointer;
+  font-size: var(--tab-font); font-weight: 600; color: #888;
+  border-bottom: 4px solid transparent; transition: all .25s; user-select:none;
+}
+@media(min-width:601px){ .tab{padding:16px;} }
+.tab:hover { color: #667eea; background: #f8f8ff; }
+.tab.active { color: #667eea; border-bottom-color: #667eea; background: #f8f8ff; }
+.tab .icon { font-size: 22px; display:block; margin-bottom: 2px; }
+@media(min-width:601px){ .tab .icon{font-size:22px;margin-bottom:4px;} }
+
+.panel {
+  background: #fff; border-radius: 0 0 var(--radius) var(--radius);
+  padding: var(--panel-pad); min-height: 500px; box-shadow: 0 4px 16px rgba(0,0,0,.1);
+}
+
+.unit-bar {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;
+  align-items: center; padding-bottom: 12px; border-bottom: 2px dashed #eee;
+}
+@media(min-width:601px){ .unit-bar{gap:8px;margin-bottom:20px;padding-bottom:16px;} }
+.unit-bar > label { font-size: 14px; font-weight: 600; color: #555; width: 100%; margin-bottom: 2px; }
+@media(min-width:601px){ .unit-bar>label{width:auto;font-size:15px;margin-right:4px;margin-bottom:0;} }
+.unit-btn {
+  padding: 8px 14px; border-radius: 20px; border: 2px solid #ddd;
+  background: #fff; cursor: pointer; font-size: 15px; font-weight: 600;
+  color: #777; transition: all .2s;
+}
+@media(min-width:601px){ .unit-btn{padding:6px 16px;font-size:14px;} }
+.unit-btn:hover { border-color: #667eea; color: #667eea; }
+.unit-btn.active { background: #667eea; border-color: #667eea; color: #fff; }
+
+/* 记忆卡片 */
+.card-stage { perspective: 1000px; width: 100%; height: var(--card-h); margin: 14px 0; }
+@media(min-width:601px){ .card-stage{margin:20px 0;} }
+.flip-card {
+  width: 100%; height: 100%; position: relative; cursor: pointer;
+  transition: transform .6s; transform-style: preserve-3d;
+}
+.flip-card.flipped { transform: rotateY(180deg); }
+.card-face {
+  position: absolute; width: 100%; height: 100%; border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  backface-visibility: hidden; padding: 24px 20px;
+}
+@media(min-width:601px){ .card-face{border-radius:20px;padding:30px;} }
+.card-front { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: #fff; }
+.card-back { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: #fff; transform: rotateY(180deg); }
+.card-en { font-size: var(--card-en); font-weight: 700; text-align: center; word-break: break-word; line-height: 1.3; }
+.card-zh { font-size: var(--card-zh); font-weight: 600; text-align: center; line-height: 1.4; }
+.card-unit-tag { position: absolute; top: 14px; left: 16px; font-size: 14px; opacity: .85; }
+.card-star { position: absolute; top: 14px; right: 16px; font-size: 20px; }
+.card-hint { font-size: 13px; opacity: .7; margin-top: 14px; }
+
+.card-controls { display: flex; justify-content: center; align-items: center; gap: var(--gap); margin-top: 8px; }
+@media(min-width:601px){ .card-controls{margin-top:10px;gap:20px;} }
+.card-btn {
+  padding: var(--btn-pad); border-radius: 30px; border: none; cursor: pointer;
+  font-size: var(--btn-font); font-weight: 600; color: #fff; transition: all .15s;
+}
+@media(min-width:601px){ .card-btn:hover{transform:scale(1.05);} }
+.card-btn:active { transform: scale(0.95); }
+.btn-prev { background: #a18cd1; }
+.btn-next { background: #667eea; }
+.btn-known { background: #43e97b; }
+.btn-unknown { background: #fa709a; }
+.card-progress { font-size: 16px; font-weight: 700; color: #888; min-width: 70px; text-align: center; }
+
+.card-options { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; }
+@media(min-width:601px){ .card-options{gap:12px;} }
+.opt-btn {
+  padding: 8px 16px; border-radius: 16px; border: 2px solid #eee;
+  background: #f9f9f9; cursor: pointer; font-size: 14px; color: #666; font-weight: 600;
+}
+.opt-btn.active { background: #fff3e0; border-color: #ff9800; color: #e65100; }
+.mark-row { display: flex; gap: var(--gap); justify-content: center; margin-top: 12px; }
+.mark-row .card-btn { flex: 1; }
+
+/* 默写测验 */
+.quiz-setup { text-align: center; padding: 14px 0; }
+@media(min-width:601px){ .quiz-setup{padding:20px 0;} }
+.quiz-mode { display: flex; gap: 12px; justify-content: center; margin-bottom: 16px; }
+@media(min-width:601px){ .quiz-mode{gap:16px;margin-bottom:20px;} }
+.mode-card {
+  flex:1; padding: 18px 10px; border-radius: 14px; border: 3px solid #eee;
+  cursor: pointer; text-align: center; transition: all .2s; background: #fafafa;
+}
+@media(min-width:601px){ .mode-card{padding:20px 36px;} }
+.mode-card:hover { border-color: #667eea; }
+.mode-card.active { border-color: #667eea; background: #f0f0ff; }
+.mode-card .mode-icon { font-size: 32px; }
+.mode-card .mode-title { font-size: 15px; font-weight: 700; margin-top: 6px; color: #333; }
+.mode-card .mode-desc { font-size: 12px; color: #999; margin-top: 2px; }
+
+.quiz-count { margin-bottom: 16px; }
+.quiz-count select {
+  padding: 10px 24px; border-radius: 10px; border: 2px solid #ddd;
+  font-size: 18px; font-weight: 600; color: #555; cursor: pointer;
+}
+@media(min-width:601px){ .quiz-count select{padding:8px 20px;font-size:16px;} }
+.start-btn {
+  padding: 16px 50px; border-radius: 30px; border: none; cursor: pointer;
+  font-size: 20px; font-weight: 700; color: #fff;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+}
+@media(min-width:601px){ .start-btn{font-size:18px;padding:14px 50px;} .start-btn:hover{transform:scale(1.05);box-shadow:0 6px 20px rgba(102,126,234,.4);} }
+.start-btn:active { transform: scale(0.97); }
+
+.quiz-area { }
+.quiz-question {
+  text-align: center; padding: 24px 16px; background: #f8f9ff;
+  border-radius: 14px; margin-bottom: 16px;
+}
+@media(min-width:601px){ .quiz-question{padding:30px 20px;border-radius:16px;} }
+.quiz-prompt-label { font-size: 14px; color: #999; margin-bottom: 8px; }
+.quiz-prompt { font-size: 28px; font-weight: 700; color: #333; line-height: 1.4; }
+@media(min-width:601px){ .quiz-prompt{font-size:36px;} }
+.quiz-input {
+  width: 100%; padding: 16px; border-radius: 12px; border: 3px solid #ddd;
+  font-size: 20px; text-align: center; outline: none; -webkit-user-select:text; user-select:text;
+}
+@media(min-width:601px){ .quiz-input{font-size:22px;padding:16px 20px;} }
+.quiz-input:focus { border-color: #667eea; }
+.quiz-input.correct { border-color: #43e97b; background: #f0fff5; }
+.quiz-input.wrong { border-color: #fa709a; background: #fff0f5; }
+.quiz-feedback { text-align: center; margin-top: 10px; font-size: 17px; font-weight: 600; min-height: 26px; }
+@media(min-width:601px){ .quiz-feedback{font-size:18px;margin-top:12px;min-height:28px;} }
+.feedback-correct { color: #43e97b; }
+.feedback-wrong { color: #fa709a; }
+.quiz-actions { display: flex; gap: var(--gap); justify-content: center; margin-top: 16px; }
+@media(min-width:601px){ .quiz-actions{margin-top:20px;gap:16px;} }
+.quiz-info { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 16px; color: #888; font-weight: 600; }
+@media(min-width:601px){ .quiz-info{font-size:15px;margin-bottom:16px;} }
+
+.quiz-result { text-align: center; }
+.result-score { font-size: 56px; font-weight: 700; }
+@media(min-width:601px){ .result-score{font-size:60px;} }
+.result-msg { font-size: 18px; margin: 8px 0 16px; }
+@media(min-width:601px){ .result-msg{font-size:20px;margin:10px 0 20px;} }
+.result-detail { text-align: left; margin: 16px 0; max-height: 350px; overflow-y: auto; }
+@media(min-width:601px){ .result-detail{margin:20px 0;max-height:300px;} }
+.result-item { padding: 12px 14px; border-radius: 10px; margin-bottom: 8px; font-size: 16px; }
+@media(min-width:601px){ .result-item{padding:12px 16px;} }
+.result-item.right { background: #f0fff5; border-left: 4px solid #43e97b; }
+.result-item.wrong { background: #fff0f5; border-left: 4px solid #fa709a; }
+.result-item .ri-en { font-weight: 700; }
+.result-item .ri-zh { color: #777; font-size: 14px; }
+.result-item .ri-your { color: #e65100; font-size: 14px; }
+
+/* 错题本 */
+.wrong-empty { text-align: center; padding: 50px 20px; color: #aaa; }
+@media(min-width:601px){ .wrong-empty{padding:60px 20px;} }
+.wrong-empty .emoji { font-size: 56px; }
+@media(min-width:601px){ .wrong-empty .emoji{font-size:60px;} }
+.wrong-empty p { font-size: 17px; margin-top: 10px; }
+@media(min-width:601px){ .wrong-empty p{font-size:18px;} }
+.wrong-list { display: flex; flex-direction: column; gap: 10px; }
+@media(min-width:601px){ .wrong-list{display:grid;grid-template-columns:1fr 1fr;gap:12px;} }
+.wrong-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px; border-radius: 12px; background: #fff5f5; border: 2px solid #ffcdd2;
+}
+.wrong-item .wi-en { font-size: 18px; font-weight: 700; color: #333; }
+.wrong-item .wi-zh { font-size: 13px; color: #888; margin-top: 2px; }
+.wrong-item .wi-info { flex: 1; min-width:0; }
+.wrong-item .wi-count {
+  background: #fa709a; color: #fff; border-radius: 12px; padding: 3px 10px;
+  font-size: 13px; font-weight: 700; margin-left: 8px; white-space: nowrap;
+}
+.wrong-item .wi-remove {
+  background: none; border: none; cursor: pointer; font-size: 22px; color: #ccc; margin-left: 8px; padding: 4px;
+}
+.wrong-item .wi-remove:active { color: #fa709a; }
+.wrong-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.wrong-toolbar .wrong-count { font-size: 16px; color: #666; font-weight: 700; }
+.wrong-actions { display: flex; gap: 8px; }
+.wrong-actions button {
+  padding: 10px 18px; border-radius: 20px; border: none; cursor: pointer;
+  font-size: 15px; font-weight: 600; color: #fff;
+}
+@media(min-width:601px){ .wrong-actions button{padding:8px 20px;font-size:14px;} }
+.btn-retest { background: #667eea; }
+.btn-clear { background: #fa709a; }
+.btn-clear:disabled, .btn-retest:disabled { background: #ccc; }
+
+.hidden { display: none !important; }
+.toast {
+  position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+  background: rgba(0,0,0,.8); color: #fff; padding: 12px 28px; border-radius: 30px;
+  font-size: 16px; z-index: 999; opacity: 0; transition: opacity .3s; pointer-events: none;
+  max-width: 90%; text-align: center;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>📚 四年级英语期末备考工具</h1>
+    <p>沪教版（2024）四年级下册 · Unit 1–8 共147词</p>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('card')"><span class="icon">🎴</span>记忆卡片</div>
+    <div class="tab" onclick="switchTab('quiz')"><span class="icon">✏️</span>默写测验</div>
+    <div class="tab" onclick="switchTab('wrong')"><span class="icon">📕</span>错题本</div>
+  </div>
+
+  <div class="panel">
+    <!-- 记忆卡片 -->
+    <div id="panel-card">
+      <div class="unit-bar" id="card-unit-bar">
+        <label>选择单元</label>
+        <button class="unit-btn active" data-unit="0" onclick="cardSelectUnit(0)">全部</button>
+      </div>
+      <div class="card-options">
+        <button class="opt-btn active" onclick="cardSetOrder(false)">顺序</button>
+        <button class="opt-btn" onclick="cardSetOrder(true)">乱序</button>
+        <button class="opt-btn" onclick="cardSetStarMode()" id="star-mode-btn">四会词★</button>
+      </div>
+      <div class="card-stage">
+        <div class="flip-card" id="flipCard" onclick="flipCard()">
+          <div class="card-face card-front">
+            <span class="card-unit-tag" id="cardTag"></span>
+            <span class="card-star" id="cardStar"></span>
+            <div class="card-en" id="cardEn"></div>
+            <div class="card-hint">点击卡片看释义</div>
+          </div>
+          <div class="card-face card-back">
+            <span class="card-unit-tag" id="cardTag2"></span>
+            <div class="card-zh" id="cardZh"></div>
+            <div class="card-hint">点击卡片返回</div>
+          </div>
+        </div>
+      </div>
+      <div class="card-controls">
+        <button class="card-btn btn-prev" onclick="cardPrev()">←</button>
+        <span class="card-progress" id="cardProgress"></span>
+        <button class="card-btn btn-next" onclick="cardNext()">→</button>
+      </div>
+      <div class="mark-row">
+        <button class="card-btn btn-unknown" onclick="cardMark(false)">😕 没记住</button>
+        <button class="card-btn btn-known" onclick="cardMark(true)">😊 记住了</button>
+      </div>
+    </div>
+
+    <!-- 默写测验 -->
+    <div id="panel-quiz" class="hidden">
+      <div id="quiz-setup-area">
+        <div class="quiz-setup">
+          <div class="quiz-mode">
+            <div class="mode-card active" id="mode-en2zh" onclick="quizSetMode('en2zh')">
+              <div class="mode-icon">🇨🇳</div>
+              <div class="mode-title">看英文<br>写中文</div>
+            </div>
+            <div class="mode-card" id="mode-zh2en" onclick="quizSetMode('zh2en')">
+              <div class="mode-icon">🔤</div>
+              <div class="mode-title">看中文<br>写英文</div>
+            </div>
+          </div>
+          <div class="unit-bar" id="quiz-unit-bar">
+            <label>选择单元</label>
+            <button class="unit-btn active" data-unit="0" onclick="quizSelectUnit(0)">全部</button>
+          </div>
+          <div class="quiz-count">
+            <label style="font-size:15px;font-weight:600;color:#555;">题目数量</label><br><br>
+            <select id="quizCount">
+              <option value="10">10 题</option>
+              <option value="15">15 题</option>
+              <option value="20">20 题</option>
+              <option value="999">全部</option>
+            </select>
+          </div>
+          <button class="start-btn" onclick="quizStart()">开始测验 🚀</button>
+        </div>
+      </div>
+      <div class="quiz-area hidden" id="quiz-area">
+        <div class="quiz-info">
+          <span id="quizProgress">第 1 / 10 题</span>
+          <span id="quizScore">✅ 0  ❌ 0</span>
+        </div>
+        <div class="quiz-question">
+          <div class="quiz-prompt-label" id="quizPromptLabel">写出中文释义：</div>
+          <div class="quiz-prompt" id="quizPrompt"></div>
+        </div>
+        <input type="text" class="quiz-input" id="quizInput" placeholder="输入答案..." autocomplete="off" autocapitalize="off">
+        <div class="quiz-feedback" id="quizFeedback"></div>
+        <div class="quiz-actions">
+          <button class="card-btn btn-unknown" id="quizSubmitBtn" onclick="quizSubmit()">提交答案</button>
+          <button class="card-btn btn-next hidden" id="quizNextBtn" onclick="quizNext()">下一题 →</button>
+        </div>
+      </div>
+      <div class="quiz-result hidden" id="quiz-result">
+        <div class="result-score" id="resultScore"></div>
+        <div class="result-msg" id="resultMsg"></div>
+        <div class="result-detail" id="resultDetail"></div>
+        <button class="start-btn" onclick="quizReset()">再来一次 🔄</button>
+      </div>
+    </div>
+
+    <!-- 错题本 -->
+    <div id="panel-wrong" class="hidden">
+      <div class="wrong-toolbar">
+        <span class="wrong-count" id="wrongCount"></span>
+        <div class="wrong-actions">
+          <button class="btn-retest" id="btnRetest" onclick="wrongRetest()">错题重测</button>
+          <button class="btn-clear" id="btnClear" onclick="wrongClearAll()">清空错题</button>
+        </div>
+      </div>
+      <div id="wrong-content"></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var WORDS = [
+{unit:1,en:"get up",zh:"起床",star:false},{unit:1,en:"have breakfast",zh:"吃早饭",star:false},{unit:1,en:"go to school",zh:"上学",star:false},{unit:1,en:"have lunch",zh:"吃午餐",star:false},{unit:1,en:"go home",zh:"回家",star:false},{unit:1,en:"have dinner",zh:"吃晚餐",star:false},{unit:1,en:"go to bed",zh:"上床睡觉",star:false},{unit:1,en:"daily",zh:"每日的；日常的",star:false},{unit:1,en:"schedule",zh:"计划表；作息安排",star:false},{unit:1,en:"o'clock",zh:"……点钟",star:true},{unit:1,en:"half",zh:"半；一半",star:true},{unit:1,en:"little",zh:"年幼的；小的",star:true},{unit:1,en:"lesson",zh:"课",star:true},{unit:1,en:"quarter",zh:"15分钟；一刻钟",star:false},{unit:1,en:"Miss",zh:"小姐",star:true},{unit:1,en:"brush my teeth",zh:"刷牙",star:false},{unit:1,en:"wash my face",zh:"洗脸",star:false},{unit:1,en:"Good night, kids!",zh:"晚安，孩子们！",star:false},
+{unit:2,en:"Chinese",zh:"（学科）语文",star:true},{unit:2,en:"Maths",zh:"（学科）数学",star:true},{unit:2,en:"English",zh:"（学科）英语",star:true},{unit:2,en:"PE",zh:"（学科）体育",star:true},{unit:2,en:"Music",zh:"（学科）音乐",star:true},{unit:2,en:"Art",zh:"（学科）美术",star:true},{unit:2,en:"IT",zh:"（学科）信息技术",star:false},{unit:2,en:"Science",zh:"（学科）科学",star:false},{unit:2,en:"club",zh:"俱乐部；社团",star:false},{unit:2,en:"student",zh:"学生",star:true},{unit:2,en:"different",zh:"不同的",star:false},{unit:2,en:"subject",zh:"科目",star:true},{unit:2,en:"class",zh:"班级",star:false},{unit:2,en:"classes",zh:"班级（复数）",star:false},{unit:2,en:"pig",zh:"猪",star:false},{unit:2,en:"timetable",zh:"时间表",star:false},{unit:2,en:"raise the national flag",zh:"升国旗",star:false},{unit:2,en:"work out",zh:"解决；算出",star:false},{unit:2,en:"after school",zh:"放学后",star:false},{unit:2,en:"put on a play",zh:"演出戏剧",star:false},{unit:2,en:"model plane",zh:"飞机模型",star:false},{unit:2,en:"Great!",zh:"太棒了！",star:false},
+{unit:3,en:"firefighter",zh:"消防员",star:false},{unit:3,en:"police officer",zh:"警察",star:true},{unit:3,en:"farmer",zh:"农夫；农民",star:true},{unit:3,en:"teacher",zh:"老师",star:true},{unit:3,en:"doctor",zh:"医生",star:true},{unit:3,en:"bus driver",zh:"公交车司机",star:true},{unit:3,en:"fire",zh:"火",star:true},{unit:3,en:"sick",zh:"生病的",star:false},{unit:3,en:"dentist",zh:"牙医",star:false},{unit:3,en:"or",zh:"或；或者",star:false},{unit:3,en:"sweet",zh:"甜的",star:false},{unit:3,en:"check",zh:"检查",star:false},{unit:3,en:"hospital",zh:"医院",star:true},{unit:3,en:"nurse",zh:"护士",star:true},{unit:3,en:"put out fires",zh:"灭火",star:false},{unit:3,en:"look after",zh:"照顾；照料",star:false},{unit:3,en:"twice or three times",zh:"两次或三次",star:false},{unit:3,en:"fill holes in teeth",zh:"补牙",star:false},{unit:3,en:"pull bad teeth out",zh:"拔坏牙",star:false},
+{unit:4,en:"triangle",zh:"三角铁（打击乐器）",star:false},{unit:4,en:"violin",zh:"小提琴",star:false},{unit:4,en:"piano",zh:"钢琴",star:true},{unit:4,en:"guitar",zh:"吉他",star:false},{unit:4,en:"erhu",zh:"二胡",star:false},{unit:4,en:"flute",zh:"长笛",star:false},{unit:4,en:"pipa",zh:"琵琶",star:false},{unit:4,en:"drum",zh:"鼓",star:false},{unit:4,en:"woman",zh:"成年女子；妇女",star:true},{unit:4,en:"concert",zh:"音乐会",star:true},{unit:4,en:"clever",zh:"聪明的",star:true},{unit:4,en:"idea",zh:"想法",star:true},{unit:4,en:"them",zh:"他们；她们；它们",star:true},{unit:4,en:"these",zh:"这些",star:true},{unit:4,en:"bucket",zh:"水桶",star:false},{unit:4,en:"pot",zh:"锅",star:false},{unit:4,en:"hit",zh:"打；击",star:false},{unit:4,en:"beautiful",zh:"美丽的",star:false},{unit:4,en:"clap",zh:"鼓掌",star:false},
+{unit:5,en:"musical instrument",zh:"乐器",star:false},{unit:5,en:"paper-cut",zh:"剪纸",star:false},{unit:5,en:"painting",zh:"绘画；画作",star:false},{unit:5,en:"circle",zh:"圆形",star:false},{unit:5,en:"triangle",zh:"三角形",star:false},{unit:5,en:"square",zh:"正方形；正方形的",star:false},{unit:5,en:"star",zh:"星星；星形物",star:true},{unit:5,en:"rectangle",zh:"长方形",star:false},{unit:5,en:"clock",zh:"钟",star:true},{unit:5,en:"shape",zh:"形状",star:false},{unit:5,en:"side",zh:"边",star:false},{unit:5,en:"corner",zh:"角",star:false},{unit:5,en:"ask",zh:"问",star:true},{unit:5,en:"tiger",zh:"老虎",star:true},{unit:5,en:"say",zh:"说",star:true},{unit:5,en:"clay",zh:"黏土",star:false},
+{unit:6,en:"day",zh:"天；日；白天",star:true},{unit:6,en:"night",zh:"夜晚；夜间",star:true},{unit:6,en:"hour",zh:"小时",star:true},{unit:6,en:"minute",zh:"分钟",star:true},{unit:6,en:"second",zh:"秒",star:false},{unit:6,en:"month",zh:"月；月份",star:true},{unit:6,en:"year",zh:"年",star:true},{unit:6,en:"measure",zh:"测量",star:false},{unit:6,en:"exercise",zh:"运动；锻炼",star:false},{unit:6,en:"at the same time",zh:"同时",star:false},
+{unit:7,en:"Sure!",zh:"当然！",star:false},{unit:7,en:"Don't worry!",zh:"别担心！",star:false},{unit:7,en:"liquid",zh:"液体",star:false},{unit:7,en:"solid",zh:"固体",star:false},{unit:7,en:"gas",zh:"气体",star:false},{unit:7,en:"sugar",zh:"食糖",star:false},{unit:7,en:"salt",zh:"盐；食盐",star:false},{unit:7,en:"cream",zh:"奶油",star:false},{unit:7,en:"melt",zh:"（使）熔化；融化",star:false},{unit:7,en:"steam",zh:"水蒸气",star:false},{unit:7,en:"heat",zh:"加热",star:false},{unit:7,en:"hungry",zh:"感到饿的",star:true},{unit:7,en:"party",zh:"聚会；派对",star:true},{unit:7,en:"ice cream",zh:"冰淇淋",star:true},{unit:7,en:"freezer",zh:"冰柜",star:false},{unit:7,en:"door",zh:"门",star:true},{unit:7,en:"open",zh:"开着的；敞开的",star:true},{unit:7,en:"plastic",zh:"塑料的",star:false},{unit:7,en:"mix",zh:"（使）混合",star:false},{unit:7,en:"put",zh:"放",star:true},{unit:7,en:"mixture",zh:"混合物",star:false},{unit:7,en:"chocolate",zh:"巧克力",star:false},{unit:7,en:"shake",zh:"摇动",star:false},{unit:7,en:"freeze",zh:"结冰",star:false},
+{unit:8,en:"Done!",zh:"做好了！",star:false},{unit:8,en:"polite",zh:"有礼貌的",star:true},{unit:8,en:"take turns",zh:"轮流",star:false},{unit:8,en:"knock",zh:"敲",star:false},{unit:8,en:"ox",zh:"公牛",star:false},{unit:8,en:"until",zh:"直到……为止",star:false},{unit:8,en:"someone",zh:"某人",star:false},{unit:8,en:"invite",zh:"邀请",star:true},{unit:8,en:"behind",zh:"在……之后",star:true},{unit:8,en:"maybe",zh:"（不确定）大概，可能",star:false},{unit:8,en:"cry",zh:"哭",star:true},{unit:8,en:"kind",zh:"友善的",star:true},{unit:8,en:"honey",zh:"蜂蜜",star:false},{unit:8,en:"joke",zh:"笑话；玩笑",star:false},{unit:8,en:"whatever",zh:"无论什么",star:false},{unit:8,en:"another",zh:"另一个",star:false},{unit:8,en:"helpful",zh:"愿意帮忙的",star:true},{unit:8,en:"way",zh:"方法；方式",star:true},{unit:8,en:"May I come in?",zh:"我可以进来吗？",star:false}
+];
+
+function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},1800);}
+function shuffle(arr){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=a[i];a[i]=a[j];a[j]=tmp;}return a;}
+function getFilteredWords(unit,starOnly){var list=unit===0?WORDS.slice():WORDS.filter(function(w){return w.unit===unit;});if(starOnly)list=list.filter(function(w){return w.star;});return list;}
+function getWrongBook(){try{return JSON.parse(localStorage.getItem('wrongBook')||'{}');}catch(e){return {};}}
+function saveWrongBook(obj){try{localStorage.setItem('wrongBook',JSON.stringify(obj));}catch(e){}}
+function addToWrongBook(en){var wb=getWrongBook();if(!wb[en])wb[en]={count:0};wb[en].count++;saveWrongBook(wb);}
+function removeFromWrongBook(en){var wb=getWrongBook();delete wb[en];saveWrongBook(wb);}
+function normalize(s){return s.trim().toLowerCase().replace(/\s+/g,' ').replace(/[！？。，,.!?]/g,'').replace(/（/g,'(').replace(/）/g,')');}
+function checkAnswer(input,answer){var ni=normalize(input),na=normalize(answer);if(ni===na)return true;var coreAns=na.replace(/\(.*?\)/g,'').replace(/；/g,'|').replace(/、/g,'|');var parts=coreAns.split('|').map(function(s){return s.trim();}).filter(function(s){return s.length>0;});return parts.some(function(p){return ni===p;});}
+
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+  var idx={'card':0,'quiz':1,'wrong':2}[name];
+  document.querySelectorAll('.tab')[idx].classList.add('active');
+  document.getElementById('panel-card').classList.toggle('hidden',name!=='card');
+  document.getElementById('panel-quiz').classList.toggle('hidden',name!=='quiz');
+  document.getElementById('panel-wrong').classList.toggle('hidden',name!=='wrong');
+  if(name==='wrong')renderWrongBook();
+  if(name==='quiz')quizReset();
+  window.scrollTo(0,0);
+}
+
+function initUnitBars(){
+  [1,2,3,4,5,6,7,8].forEach(function(u){
+    var btn1=document.createElement('button');btn1.className='unit-btn';btn1.dataset.unit=u;btn1.textContent='U'+u;btn1.onclick=function(){cardSelectUnit(u);};document.getElementById('card-unit-bar').appendChild(btn1);
+    var btn2=document.createElement('button');btn2.className='unit-btn';btn2.dataset.unit=u;btn2.textContent='U'+u;btn2.onclick=function(){quizSelectUnit(u);};document.getElementById('quiz-unit-bar').appendChild(btn2);
+  });
+}
+
+var cardList=[],cardIdx=0,cardUnit=0,cardRandom=false,cardStarOnly=false,cardFlipped=false;
+function cardSelectUnit(u){cardUnit=u;document.querySelectorAll('#card-unit-bar .unit-btn').forEach(function(b){b.classList.toggle('active',parseInt(b.dataset.unit)===u);});cardReload();}
+function cardSetOrder(r){cardRandom=r;document.querySelectorAll('.card-options .opt-btn')[0].classList.toggle('active',!r);document.querySelectorAll('.card-options .opt-btn')[1].classList.toggle('active',r);cardReload();}
+function cardSetStarMode(){cardStarOnly=!cardStarOnly;document.getElementById('star-mode-btn').classList.toggle('active',cardStarOnly);cardReload();}
+function cardReload(){cardList=getFilteredWords(cardUnit,cardStarOnly);if(cardRandom)cardList=shuffle(cardList);cardIdx=0;cardFlipped=false;if(cardList.length===0){document.getElementById('cardEn').textContent='暂无单词';document.getElementById('cardZh').textContent='';document.getElementById('cardProgress').textContent='0/0';return;}cardShow();}
+function cardShow(){var w=cardList[cardIdx];cardFlipped=false;document.getElementById('flipCard').classList.remove('flipped');document.getElementById('cardEn').textContent=w.en;document.getElementById('cardZh').textContent=w.zh;document.getElementById('cardTag').textContent='Unit '+w.unit;document.getElementById('cardTag2').textContent='Unit '+w.unit;document.getElementById('cardStar').textContent=w.star?'★':'';document.getElementById('cardProgress').textContent=(cardIdx+1)+' / '+cardList.length;}
+function flipCard(){cardFlipped=!cardFlipped;document.getElementById('flipCard').classList.toggle('flipped',cardFlipped);}
+function cardNext(){if(cardIdx<cardList.length-1){cardIdx++;cardShow();}else showToast('最后一张了！');}
+function cardPrev(){if(cardIdx>0){cardIdx--;cardShow();}else showToast('第一张了！');}
+function cardMark(known){if(cardList.length===0)return;var w=cardList[cardIdx];if(known){removeFromWrongBook(w.en);showToast('👍 已从错题本移除');}else{addToWrongBook(w.en);showToast('📕 已加入错题本');}if(cardIdx<cardList.length-1)cardNext();else showToast('🎉 全部学完啦！');}
+
+document.addEventListener('keydown',function(e){
+  if(document.getElementById('panel-card').classList.contains('hidden'))return;
+  if(e.key==='ArrowLeft')cardPrev();else if(e.key==='ArrowRight')cardNext();else if(e.key===' '||e.key==='Enter'){e.preventDefault();flipCard();}
+});
+
+var quizMode='en2zh',quizUnit=0,quizQuestions=[],quizCurIdx=0,quizRight=0,quizWrong=0,quizSubmitted=false,quizResults=[];
+function quizSelectUnit(u){quizUnit=u;document.querySelectorAll('#quiz-unit-bar .unit-btn').forEach(function(b){b.classList.toggle('active',parseInt(b.dataset.unit)===u);});}
+function quizSetMode(m){quizMode=m;document.getElementById('mode-en2zh').classList.toggle('active',m==='en2zh');document.getElementById('mode-zh2en').classList.toggle('active',m==='zh2en');}
+function quizStart(){var pool=getFilteredWords(quizUnit,false);if(pool.length===0){showToast('没有单词！');return;}pool=shuffle(pool);var cnt=Math.min(parseInt(document.getElementById('quizCount').value),pool.length);quizQuestions=pool.slice(0,cnt);quizCurIdx=0;quizRight=0;quizWrong=0;quizResults=[];document.getElementById('quiz-setup-area').classList.add('hidden');document.getElementById('quiz-area').classList.remove('hidden');document.getElementById('quiz-result').classList.add('hidden');quizShowQuestion();}
+function quizShowQuestion(){var q=quizQuestions[quizCurIdx];quizSubmitted=false;document.getElementById('quizProgress').textContent='第 '+(quizCurIdx+1)+' / '+quizQuestions.length+' 题';document.getElementById('quizScore').textContent='✅ '+quizRight+'  ❌ '+quizWrong;if(quizMode==='en2zh'){document.getElementById('quizPromptLabel').textContent='写出中文释义：';document.getElementById('quizPrompt').textContent=q.en;}else{document.getElementById('quizPromptLabel').textContent='写出英文：';document.getElementById('quizPrompt').textContent=q.zh;}var input=document.getElementById('quizInput');input.value='';input.className='quiz-input';input.disabled=false;input.focus();document.getElementById('quizFeedback').textContent='';document.getElementById('quizFeedback').className='quiz-feedback';document.getElementById('quizSubmitBtn').classList.remove('hidden');document.getElementById('quizNextBtn').classList.add('hidden');}
+function quizSubmit(){if(quizSubmitted)return;var q=quizQuestions[quizCurIdx];var input=document.getElementById('quizInput');var ans=input.value.trim();if(!ans){showToast('请输入答案！');return;}quizSubmitted=true;var correctAnswer=quizMode==='en2zh'?q.zh:q.en;var isRight=checkAnswer(ans,correctAnswer);input.disabled=true;if(isRight){input.classList.add('correct');quizRight++;document.getElementById('quizFeedback').innerHTML='✅ 回答正确！';document.getElementById('quizFeedback').className='quiz-feedback feedback-correct';}else{input.classList.add('wrong');quizWrong++;addToWrongBook(q.en);document.getElementById('quizFeedback').innerHTML='❌ 正确答案：'+correctAnswer;document.getElementById('quizFeedback').className='quiz-feedback feedback-wrong';}quizResults.push({q:q,yourAns:ans,isRight:isRight,correctAnswer:correctAnswer});document.getElementById('quizSubmitBtn').classList.add('hidden');document.getElementById('quizNextBtn').classList.remove('hidden');document.getElementById('quizNextBtn').focus();}
+function quizNext(){if(quizCurIdx<quizQuestions.length-1){quizCurIdx++;quizShowQuestion();}else quizShowResult();}
+function quizShowResult(){document.getElementById('quiz-area').classList.add('hidden');var r=document.getElementById('quiz-result');r.classList.remove('hidden');var total=quizQuestions.length;var pct=Math.round(quizRight/total*100);document.getElementById('resultScore').innerHTML='<span style="color:'+(pct>=80?'#43e97b':pct>=60?'#ffa726':'#fa709a')+'">'+quizRight+'</span><span style="font-size:28px;color:#aaa"> / '+total+'</span>';var msg='';if(pct===100)msg='🏆 全对！太厉害了！';else if(pct>=80)msg='🌟 优秀！继续加油！';else if(pct>=60)msg='💪 不错，再练练！';else msg='📚 别灰心，多复习！';document.getElementById('resultMsg').textContent=msg;var html='';quizResults.forEach(function(r){var cls=r.isRight?'right':'wrong';html+='<div class="result-item '+cls+'"><span class="ri-en">'+r.q.en+'</span> — <span class="ri-zh">'+r.q.zh+'</span>';if(!r.isRight)html+='<br><span class="ri-your">你写：'+r.yourAns+' ｜ 正确：'+r.correctAnswer+'</span>';html+='</div>';});document.getElementById('resultDetail').innerHTML=html;window.scrollTo(0,0);}
+function quizReset(){document.getElementById('quiz-setup-area').classList.remove('hidden');document.getElementById('quiz-area').classList.add('hidden');document.getElementById('quiz-result').classList.add('hidden');}
+document.getElementById('quizInput').addEventListener('keydown',function(e){if(e.key==='Enter'){if(quizSubmitted)quizNext();else quizSubmit();}});
+
+function renderWrongBook(){var wb=getWrongBook();var ens=Object.keys(wb);document.getElementById('wrongCount').textContent='共 '+ens.length+' 个错词';document.getElementById('btnRetest').disabled=ens.length===0;document.getElementById('btnClear').disabled=ens.length===0;var content=document.getElementById('wrong-content');if(ens.length===0){content.innerHTML='<div class="wrong-empty"><div class="emoji">🎉</div><p>错题本是空的，太棒了！<br>继续努力保持哦～</p></div>';return;}ens.sort(function(a,b){return wb[b].count-wb[a].count;});var html='<div class="wrong-list">';ens.forEach(function(en){var w=WORDS.find(function(x){return x.en===en;});if(!w)return;html+='<div class="wrong-item"><div class="wi-info"><div class="wi-en">'+w.en+'</div><div class="wi-zh">'+w.zh+' · Unit '+w.unit+'</div></div><span class="wi-count">错'+wb[en].count+'次</span><button class="wi-remove" onclick="wrongRemove(\''+en.replace(/'/g,"\\'")+'\')">✕</button></div>';});html+='</div>';content.innerHTML=html;}
+function wrongRemove(en){removeFromWrongBook(en);renderWrongBook();showToast('已移除');}
+function wrongClearAll(){if(Object.keys(getWrongBook()).length===0)return;if(confirm('确定要清空所有错题吗？')){saveWrongBook({});renderWrongBook();showToast('错题本已清空');}}
+function wrongRetest(){var wb=getWrongBook();var ens=Object.keys(wb);if(ens.length===0){showToast('错题本为空！');return;}quizQuestions=ens.map(function(en){return WORDS.find(function(x){return x.en===en;});}).filter(function(w){return w;});quizQuestions=shuffle(quizQuestions);quizCurIdx=0;quizRight=0;quizWrong=0;quizResults=[];switchTab('quiz');document.getElementById('quiz-setup-area').classList.add('hidden');document.getElementById('quiz-area').classList.remove('hidden');document.getElementById('quiz-result').classList.add('hidden');quizShowQuestion();showToast('开始错题重测！');}
+
+initUnitBars();
+cardReload();
+</script>
+</body>
+</html>
